@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>澳门 · 3 天行程</title>
+<meta name="description" content="澳门 3 天行程路书">
+<style>
+  :root{--ink:#1b1b1f;--sub:#5b5b66;--line:#e2e2e8;--bg:#fbfbfd;--accent:#2f6f5e;--card:#fff;--radius:14px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 64px}
+  header.hero{padding:28px 0 16px;border-bottom:1px solid var(--line)}
+  .hero h1{font-size:26px;margin:0 0 6px}
+  .hero .meta{color:var(--sub);font-size:14px}
+  .stats{margin:14px 0 0;color:var(--sub);font-size:14px}
+  section{margin:28px 0}
+  h2{font-size:19px;margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:0 0 12px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card .sub{color:var(--sub);font-size:13px}
+  .thumb{width:100%;height:auto;border-radius:10px;margin:0 0 10px;cursor:zoom-in;display:block}
+  .nophoto{width:100%;height:120px;border-radius:10px;margin:0 0 10px;background:#eef1f0;color:var(--sub);font-size:13px;display:flex;align-items:center;justify-content:center}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:0 0 12px}
+  .day .hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .day .hd b{font-size:16px}
+  .day .hd span{color:var(--sub);font-size:13px}
+  .poi{color:var(--sub);font-size:14px;margin:8px 0 0}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+  th{background:#f3f5f4;color:var(--sub);font-weight:600}
+  .sum{margin:10px 0 0;font-size:15px}
+  .box{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:9}
+  .box.on{display:flex}
+  .box img{max-width:92vw;max-height:82vh;border-radius:8px}
+  .empty{color:var(--sub);font-size:14px}
+  footer{color:var(--sub);font-size:12px;margin-top:36px;border-top:1px solid var(--line);padding-top:14px}
+  a{color:var(--accent)}
+  @media (max-width:700px){
+    .wrap{padding:0 12px 56px}
+    .hero h1{font-size:22px}
+    th:nth-child(3),td:nth-child(3){display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <header class="hero">
+    <h1>澳门 · 3 天行程</h1>
+    <div class="meta" id="dateLine"></div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section id="todaySec">
+    <h2>今天</h2>
+    <div class="card"><div id="todayState" class="sub"></div><div id="todayBody" class="poi"></div></div>
+  </section>
+
+  <section id="daysSec">
+    <h2>逐日安排</h2>
+    <div id="dayList"></div>
+  </section>
+
+  <section id="staySec">
+    <h2>住</h2>
+    <div id="hotelList"></div>
+  </section>
+
+  <section id="eatSec">
+    <h2>吃</h2>
+    <div id="restList"></div>
+  </section>
+
+  <section id="spotSec">
+    <h2>看点</h2>
+    <div id="spotList"></div>
+  </section>
+
+  <section id="moneySec">
+    <h2>费用</h2>
+    <table>
+      <thead><tr><th>项目</th><th>金额</th><th>口径</th></tr></thead>
+      <tbody id="expBody"></tbody>
+    </table>
+    <div class="sum" id="sumLine"></div>
+  </section>
+
+  <footer>
+    <div>资料来源：逐条来源见各条目，均为公开页面或官网</div>
+    <div>本地打开即可阅读；断网不影响正文。</div>
+  </footer>
+</div>
+
+<div class="box" id="box" onclick="closeBox()">
+  <img id="boxImg" alt="">
+</div>
+
+<script>
+const CONFIG = {"schema": "roadbook-config/v3", "dest": "澳门", "region": "澳门", "base": "东莞塘厦", "days": 3, "nights": 2, "dates": {"start": "2026-10-07", "end": "2026-10-09"}, "party": {"people": 2, "members": ["$M0", "$M1"], "payer": "$M0"}, "currency": "MOP", "priceDate": "2026-10-03", "site": {"base": "", "repo": "", "channel": "github-pages"}, "delivery": {"dir": ""}};
+const TRIP = {"schema": "trip/v3", "dest": "澳门", "currency": "MOP", "meta": {"people": 2, "members": ["$M0", "$M1"], "payer": "$M0", "tripStart": "2026-10-07", "tripEnd": "2026-10-09", "priceDate": "2026-10-03", "note": "由旧版行程单 docs/35 逐段搬入；未查到的价格写 pending，不估值。车停珠海 P2、人步行过关。"}, "hotels": [{"name": "YOHO 金银岛·欧陆湖畔", "day": "D1", "nights": 1, "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md · 住：YOHO（房价待核）", "pending_img": true}, {"name": "摩珀斯（新濠天地）", "day": "D2", "nights": 1, "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md · 住：摩珀斯（房价待核）", "pending_img": true}], "restaurants": [{"name": "黄枝记粥面", "day": "D1", "meal": "午", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源） · 顺路清单", "pending_img": true}, {"name": "官也街（午饭）", "day": "D2", "meal": "午", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源） · 官也街 12:16", "pending_img": true}, {"name": "安德鲁饼店", "day": "D3", "meal": "午", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源） · 路环 11:03", "pending_img": true}], "spots": [{"name": "议事亭前地", "day": "D1", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "玫瑰圣母堂", "day": "D1", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "大三巴牌坊", "day": "D1", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "卢家大屋", "day": "D1", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "渔人码头", "day": "D1", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "外港客运码头", "day": "D1", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "威尼斯人", "day": "D1", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "疯堂斜巷", "day": "D2", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "婆仔屋文创空间", "day": "D2", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "望德圣母堂", "day": "D2", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "塔石广场", "day": "D2", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "卢廉若公园", "day": "D2", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "国父纪念馆", "day": "D2", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "官也街", "day": "D2", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "龙环葡韵", "day": "D2", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "伦敦人", "day": "D2", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "巴黎人", "day": "D2", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "路环市区", "day": "D3", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "圣方济各圣堂", "day": "D3", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}, {"name": "十月初五马路（海堤）", "day": "D3", "price": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源）", "pending_img": true}], "activities": [{"name": "开篷巴士夜游（外港码头 18:50 集合 / 19:00 发车）", "day": "D1", "ticket": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源） · 已订，票价未记", "pending_img": true}, {"name": "《水舞间》19:25 场", "day": "D2", "ticket": null, "status": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源） · 观演 19:25", "pending_img": true}, {"name": "发财车（摩珀斯→澳门口岸）", "day": "D3", "ticket": 0, "status": "confirmed", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源） · 免费", "pending_img": true}], "expenses": [{"name": "深中通道过路费", "amount": 66, "nature": "actual", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源） · 已确认花费", "who": "$M0"}, {"name": "珠海 P2 停车（约 30 小时）", "amount": 66, "nature": "actual", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源） · 官方价目已核实", "who": "$M0"}, {"name": "开篷巴士夜游", "amount": 0, "nature": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源） · 票价未记", "who": "$M0"}, {"name": "《水舞间》门票", "amount": 0, "nature": "pending", "ref": "docs/35-澳门3天2晚行程单.md（2026-10-03 数据生成，与旧版路书同源） · 票价未记", "who": "$M0"}]};
+const LAYOUT = {"schema": "layout/v3", "status": "draft", "itinerary": [{"day": "D1", "date": "2026-10-07", "title": "塘厦自驾到澳门 · 半岛老城 + 开篷巴士夜游", "km": 184.0, "pois": [{"t": "09:00", "name": "东莞塘厦出发（深中通道）"}, {"t": "11:08", "name": "珠海公路口岸步行过关"}, {"t": "11:22", "name": "的士到 YOHO 金银岛"}, {"t": "11:31", "name": "入住/寄存 + 午饭"}, {"t": "13:00", "name": "的士到议事亭前地"}, {"t": "13:17", "name": "步行到大三巴牌坊"}, {"t": "13:25", "name": "老城自由逛（卢家大屋/博物馆）"}, {"t": "16:35", "name": "的士回 YOHO"}, {"t": "16:43", "name": "的士到渔人码头"}, {"t": "16:51", "name": "渔人码头看海等日落光线"}, {"t": "18:48", "name": "步行到外港码头集合"}, {"t": "19:00", "name": "开篷巴士夜游"}, {"t": "19:50", "name": "威尼斯人晚餐 + 大运河购物中心"}, {"t": "21:00", "name": "的士返回 YOHO"}]}, {"day": "D2", "date": "2026-10-08", "title": "半岛老街小巷 → 氹仔午饭 → 晚上水舞间", "km": 22.3, "pois": [{"t": "08:30", "name": "的士到疯堂斜巷"}, {"t": "08:52", "name": "婆仔屋文创空间"}, {"t": "09:00", "name": "望德圣母堂"}, {"t": "09:08", "name": "塔石广场"}, {"t": "09:16", "name": "卢廉若公园"}, {"t": "09:24", "name": "国父纪念馆"}, {"t": "09:32", "name": "老街咖啡 + 拍照"}, {"t": "10:43", "name": "的士回 YOHO 取行李退房"}, {"t": "11:47", "name": "跨岛到摩珀斯寄存行李"}, {"t": "11:58", "name": "步行到官也街午饭"}, {"t": "12:16", "name": "官也街午饭"}, {"t": "13:42", "name": "步行到龙环葡韵"}, {"t": "13:50", "name": "龙环葡韵 + 官也街手信"}, {"t": "16:45", "name": "步行到威尼斯人"}, {"t": "17:13", "name": "威尼斯人→伦敦人（室内连廊）"}, {"t": "17:27", "name": "伦敦人→巴黎人（室内连廊）"}, {"t": "17:35", "name": "的士回摩珀斯入住"}, {"t": "17:55", "name": "晚餐"}, {"t": "19:17", "name": "走到水舞间剧院"}, {"t": "19:25", "name": "《水舞间》观演"}, {"t": "20:55", "name": "步行回摩珀斯"}]}, {"day": "D3", "date": "2026-10-09", "title": "官也街手信 · 路环渔村 · 返程塘厦", "km": 178.9, "pois": [{"t": "09:00", "name": "步行到官也街买手信"}, {"t": "09:18", "name": "官也街买手信"}, {"t": "10:30", "name": "的士到路环市区"}, {"t": "10:55", "name": "圣方济各圣堂 + 安德鲁饼店"}, {"t": "11:03", "name": "十月初五马路海堤"}, {"t": "11:11", "name": "路环渔村（海堤 + 安德鲁 + 汉记）"}, {"t": "13:08", "name": "的士回摩珀斯取行李"}, {"t": "13:16", "name": "大堂休整"}, {"t": "15:10", "name": "发财车到澳门口岸"}, {"t": "15:21", "name": "口岸候检 + 免税店"}, {"t": "17:10", "name": "步行出关到珠海口岸"}, {"t": "17:24", "name": "自驾返程（虎门大桥）"}]}], "mapDays": {}};
+const DERIVED = {"counts": {"hotels": 2, "restaurants": 3, "spots": 20, "activities": 3}, "stays": 2, "total": "132", "perPerson": "66.00", "people": 2};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function money(n){return CONFIG.currency + Number(n).toFixed(2);}
+function photo(e){
+  if (e && e.image) {
+    return '<img class="thumb" src="assets/' + esc(e.image) + '" alt="" onclick="openBox(this.src)">';
+  }
+  return '<div class="nophoto">待补图</div>';
+}
+
+function paint(){
+  document.getElementById('dateLine').textContent =
+    CONFIG.dates.start + ' 至 ' + CONFIG.dates.end + ' · ' + CONFIG.party.people + ' 人 · 出发地 ' + CONFIG.base;
+  document.getElementById('stats').textContent =
+    '共 ' + DERIVED.counts.hotels + ' 家住宿、' + DERIVED.counts.restaurants + ' 家餐厅、' +
+    DERIVED.counts.spots + ' 个看点';
+
+  const today = new Date();
+  const s = new Date(CONFIG.dates.start), e = new Date(CONFIG.dates.end);
+  const st = document.getElementById('todayState');
+  if (today < s) { st.textContent = '出发前：距出发 ' + Math.ceil((s - today)/86400000) + ' 天'; }
+  else if (today > e) { st.textContent = '行程已结束：以下为完整记录'; }
+  else { st.textContent = '行程进行中：今天是第 ' + (Math.floor((today - s)/86400000) + 1) + ' 天'; }
+
+  const dl = document.getElementById('dayList');
+  dl.innerHTML = LAYOUT.itinerary.map(function(d){
+    const pois = (d.pois||[]).map(function(p){return p.t + ' ' + p.name;}).join(' · ');
+    return '<div class="day"><div class="hd"><b>' + esc(d.day) + ' ' + esc(d.title) + '</b>' +
+           '<span>' + esc(d.date) + (d.km ? ' · 约 ' + d.km + ' km' : '') + '</span></div>' +
+           (pois ? '<div class="poi">' + esc(pois) + '</div>' : '') + '</div>';
+  }).join('') || '<div class="empty">待补</div>';
+
+  const hl = document.getElementById('hotelList');
+  hl.innerHTML = (TRIP.hotels||[]).map(function(h){
+    return '<div class="card">' + photo(h) + '<h3>' + esc(h.name) + '</h3><div class="sub">' +
+           esc(h.day) + ' 入住 ' + h.nights + ' 晚 · ' + (h.price==null?'待核':money(h.price)) +
+           ' · ' + esc(h.status) + '</div></div>';
+  }).join('') || '<div class="empty">待补</div>';
+
+  document.getElementById('restList').innerHTML = (TRIP.restaurants||[]).map(function(r){
+    return '<div class="card">' + photo(r) + '<h3>' + esc(r.name) + '</h3><div class="sub">' + esc(r.day) + ' ' +
+           esc(r.meal||'') + ' · ' + (r.price==null?'待核':money(r.price)) + '</div></div>';
+  }).join('') || '<div class="empty">待补</div>';
+
+  document.getElementById('spotList').innerHTML = (TRIP.spots||[]).map(function(s){
+    return '<div class="card">' + photo(s) + '<h3>' + esc(s.name) + '</h3><div class="sub">' + esc(s.day) + ' · ' +
+           esc(s.kind||'') + ' · ' + (s.ticket ? money(s.ticket) : '免费/现场') + '</div></div>';
+  }).join('') || '<div class="empty">待补</div>';
+
+  document.getElementById('expBody').innerHTML = (TRIP.expenses||[]).map(function(x){
+    return '<tr><td>' + esc(x.name) + '</td><td>' + money(x.amount) + '</td><td>' + esc(x.nature) + '</td></tr>';
+  }).join('') || '<tr><td colspan="3" class="empty">待补</td></tr>';
+
+  document.getElementById('sumLine').textContent =
+    '合计 ' + money(DERIVED.total) + ' · 人均 ' + money(DERIVED.perPerson) + '（' + CONFIG.party.people + ' 人）';
+}
+function openBox(src){
+  var b = document.getElementById('box'), i = document.getElementById('boxImg');
+  i.src = src; b.classList.add('on');
+}
+function closeBox(){
+  document.getElementById('box').classList.remove('on');
+  document.getElementById('boxImg').src = '';
+}
+paint();
+</script>
+</body>
+</html>
